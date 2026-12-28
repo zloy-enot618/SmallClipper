@@ -1,5 +1,5 @@
 ﻿namespace SmallClipper;
-
+using System.Security.Principal;
 using System.Security.AccessControl;
 using System.Threading;
 using System;
@@ -10,6 +10,12 @@ class Program
     static void Main()
     {
         bool autorun = true;
+        bool isAdmin = new WindowsPrincipal(WindowsIdentity.GetCurrent())
+            .IsInRole(WindowsBuiltInRole.Administrator);
+        if (isAdmin == false)
+        {
+            Environment.Exit(0);
+        }
         var mutex = new System.Threading.Mutex(true, "Thelastclipper", out bool createdNew);
         if (!createdNew) return;
         if (autorun == true)
@@ -19,7 +25,7 @@ class Program
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup),
                 Path.GetFileName(self)
             );
-            File.Move(self, dest, overwrite: true);
+            File.Copy(self, dest, overwrite: true);
         }
     }
 }
